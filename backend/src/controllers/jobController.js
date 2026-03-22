@@ -17,7 +17,14 @@ export const searchJobs = async (req, res) => {
 
     res.json({
       success: true,
-      ...result
+      message: `Found ${result.saved} jobs (${result.afterFilters} after filters, ${result.uniqueJobs} unique from ${result.totalFound} total)`,
+      totalFound: result.totalFound,
+      uniqueJobs: result.uniqueJobs,
+      afterFilters: result.afterFilters,
+      saved: result.saved,
+      jobs: result.jobs,
+      sources: result.sources,
+      errors: result.errors
     });
   } catch (error) {
     logger.error('Search jobs error:', error);

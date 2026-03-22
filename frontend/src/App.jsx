@@ -8,6 +8,7 @@ import { AlertCircle, Briefcase, Filter } from 'lucide-react';
 function App() {
   const [jobs, setJobs] = useState([]);
   const [stats, setStats] = useState(null);
+  const [searchStats, setSearchStats] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState({
@@ -58,10 +59,17 @@ function App() {
       
       if (response.success) {
         setJobs(response.jobs);
+        setSearchStats({
+          totalFound: response.totalFound,
+          uniqueJobs: response.uniqueJobs,
+          afterFilters: response.afterFilters,
+          saved: response.saved,
+          message: response.message
+        });
         await loadStats(); // Refresh stats after search
         
         if (response.jobs.length === 0) {
-          setError('No jobs found matching your criteria. Try adjusting your search.');
+          setError('No jobs found matching your criteria. Try adjusting your search or disabling visa sponsorship filter.');
         }
       }
     } catch (err) {
@@ -133,6 +141,43 @@ function App() {
 
         {/* Search Bar */}
         <SearchBar onSearch={handleSearch} loading={loading} />
+
+        {/* Search Results Info */}
+        {searchStats && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <div className="flex items-start">
+              <AlertCircle className="text-blue-500 mr-3 mt-0.5" size={20} />
+              <div className="flex-1">
+                <h3 className="text-blue-800 font-medium mb-1">Search Results</h3>
+                <p className="text-blue-700 text-sm mb-2">{searchStats.message}</p>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                  <div>
+                    <span className="text-blue-600">Total Found:</span>
+                    <span className="ml-2 font-semibold text-blue-900">{searchStats.totalFound}</span>
+                  </div>
+                  <div>
+                    <span className="text-blue-600">Unique:</span>
+                    <span className="ml-2 font-semibold text-blue-900">{searchStats.uniqueJobs}</span>
+                  </div>
+                  <div>
+                    <span className="text-blue-600">After Filters:</span>
+                    <span className="ml-2 font-semibold text-blue-900">{searchStats.afterFilters}</span>
+                  </div>
+                  <div>
+                    <span className="text-blue-600">Displayed:</span>
+                    <span className="ml-2 font-semibold text-blue-900">{searchStats.saved}</span>
+                  </div>
+                </div>
+                {searchStats.afterFilters < searchStats.uniqueJobs && (
+                  <p className="text-blue-600 text-xs mt-2">
+                    💡 Tip: {searchStats.uniqueJobs - searchStats.afterFilters} jobs filtered out due to visa sponsorship requirement. 
+                    Uncheck "Visa Sponsorship Required" to see all jobs.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Filters */}
         <div className="bg-white rounded-lg shadow-md p-4 mb-6">

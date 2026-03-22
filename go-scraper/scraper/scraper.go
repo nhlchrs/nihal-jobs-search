@@ -50,29 +50,12 @@ type Salary struct {
 func ScrapeLinkedIn(query, location string, visaRequired bool) ([]Job, error) {
 	log.Printf("Scraping LinkedIn for: %s in %s", query, location)
 
-	// LinkedIn requires authentication for full access
-	// This is a simplified example that demonstrates the structure
-	// In production, you'd use LinkedIn's official API or a more sophisticated scraper
+	// LinkedIn blocks simple scraping and requires authentication
+	// Alternative: Use their official API or a job aggregation service
+	// For now, we'll skip LinkedIn to avoid returning fake data
 
-	jobs := []Job{}
-
-	// Example URL construction (in reality, LinkedIn blocks simple scraping)
-	searchQuery := strings.ReplaceAll(query, " ", "%20")
-	url := fmt.Sprintf("https://www.linkedin.com/jobs/search/?keywords=%s&location=%s",
-		searchQuery, location)
-
-	log.Printf("URL: %s", url)
-
-	// For demonstration, return sample data
-	// In production, implement proper scraping or use official API
-	sampleJobs := generateSampleJobs("linkedin", query, location, 10)
-	jobs = append(jobs, sampleJobs...)
-
-	if visaRequired {
-		jobs = filterVisaSponsorship(jobs)
-	}
-
-	return jobs, nil
+	log.Printf("LinkedIn scraping skipped - requires official API access")
+	return []Job{}, fmt.Errorf("LinkedIn requires official API - use Adzuna or RemoteOK instead")
 }
 
 // ScrapeIndeed scrapes job listings from Indeed
@@ -100,14 +83,13 @@ func ScrapeIndeed(query, location string, visaRequired bool) ([]Job, error) {
 	resp, err := client.Do(req)
 	if err != nil {
 		log.Printf("Error fetching Indeed: %v", err)
-		// Return sample data as fallback
-		return generateSampleJobs("indeed", query, location, 10), nil
+		return []Job{}, fmt.Errorf("failed to fetch Indeed: %v", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != 200 {
 		log.Printf("Indeed returned status code: %d", resp.StatusCode)
-		return generateSampleJobs("indeed", query, location, 10), nil
+		return []Job{}, fmt.Errorf("Indeed returned status code: %d", resp.StatusCode)
 	}
 
 	doc, err := goquery.NewDocumentFromReader(resp.Body)
@@ -153,9 +135,10 @@ func ScrapeIndeed(query, location string, visaRequired bool) ([]Job, error) {
 		jobs = append(jobs, job)
 	})
 
-	// If scraping failed or returned no results, use sample data
+	// If scraping failed, return error instead of fake data
 	if len(jobs) == 0 {
-		jobs = generateSampleJobs("indeed", query, location, 10)
+		log.Printf("Indeed scraping returned no results - site may be blocking requests")
+		return []Job{}, fmt.Errorf("Indeed blocking scraper - needs proxy/headers improvement")
 	}
 
 	if visaRequired {
@@ -169,15 +152,9 @@ func ScrapeIndeed(query, location string, visaRequired bool) ([]Job, error) {
 func ScrapeGlassdoor(query, location string, visaRequired bool) ([]Job, error) {
 	log.Printf("Scraping Glassdoor for: %s in %s", query, location)
 
-	// Glassdoor has anti-scraping measures
-	// Using sample data for demonstration
-	jobs := generateSampleJobs("glassdoor", query, location, 10)
-
-	if visaRequired {
-		jobs = filterVisaSponsorship(jobs)
-	}
-
-	return jobs, nil
+	// Glassdoor has strong anti-scraping measures and requires API access
+	log.Printf("Glassdoor scraping skipped - requires official API")
+	return []Job{}, fmt.Errorf("Glassdoor requires official API access")
 }
 
 // Helper functions

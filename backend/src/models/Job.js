@@ -56,7 +56,7 @@ const jobSchema = new mongoose.Schema({
   source: {
     type: String,
     required: true,
-    enum: ['linkedin', 'indeed', 'glassdoor', 'remoteok', 'weworkremotely', 'stackoverflow', 'github', 'angellist', 'custom']
+    enum: ['linkedin', 'indeed', 'glassdoor', 'remoteok', 'adzuna', 'remotive', 'arbeitnow', 'themuse', 'weworkremotely', 'stackoverflow', 'github', 'angellist', 'custom']
   },
   sourceId: {
     type: String,
