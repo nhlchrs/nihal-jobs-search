@@ -1,0 +1,30 @@
+{
+  "name": "job-search-agent",
+  "version": "1.0.0",
+  "description": "Job search agent for finding positions with visa sponsorship",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run backend:dev\" \"npm run frontend:dev\" \"npm run go:dev\"",
+    "backend:dev": "cd backend && npm run dev",
+    "frontend:dev": "cd frontend && npm run dev",
+    "go:dev": "cd go-scraper && go run main.go",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install && cd ../go-scraper && go mod download",
+    "build": "cd backend && npm run build && cd ../frontend && npm run build",
+    "start": "cd backend && npm start",
+    "seed": "cd backend && node seed.js",
+    "setup": "npm run install:all && cd backend && cp .env.example .env && echo Setup complete! Edit backend/.env with your configuration."
+  },
+  "keywords": [
+    "job-search",
+    "visa-sponsorship",
+    "mern-stack",
+    "automation"
+  ],
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

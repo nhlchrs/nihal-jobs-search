@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:latest
+    container_name: jobsearch-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: jobsearch
+    networks:
+      - jobsearch-network
+
+  # Node.js Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jobsearch-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/jobsearch
+      - PORT=5000
+      - GO_SCRAPER_URL=http://go-scraper:8080
+    depends_on:
+      - mongodb
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - jobsearch-network
+
+  # Go Scraper Service
+  go-scraper:
+    build:
+      context: ./go-scraper
+      dockerfile: Dockerfile
+    container_name: jobsearch-scraper
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    networks:
+      - jobsearch-network
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: jobsearch-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    environment:
+      - VITE_API_URL=http://localhost:5000/api
+    depends_on:
+      - backend
+    networks:
+      - jobsearch-network
+
+networks:
+  jobsearch-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
