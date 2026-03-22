@@ -5,16 +5,17 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gin-gonic/gin"
 	"job-scraper/scraper"
+
+	"github.com/gin-gonic/gin"
 )
 
 type ScrapeRequest struct {
-	Query            string   `json:"query" binding:"required"`
-	Location         string   `json:"location"`
-	VisaSponsorship  bool     `json:"visa_sponsorship"`
-	Sources          []string `json:"sources"`
-	MaxResults       int      `json:"max_results"`
+	Query           string   `json:"query" binding:"required"`
+	Location        string   `json:"location"`
+	VisaSponsorship bool     `json:"visa_sponsorship"`
+	Sources         []string `json:"sources"`
+	MaxResults      int      `json:"max_results"`
 }
 
 type ScrapeResponse struct {
@@ -82,7 +83,7 @@ func handleScrape(c *gin.Context) {
 		req.Sources = []string{"linkedin", "indeed", "glassdoor"}
 	}
 
-	log.Printf("Starting scrape: query=%s, location=%s, sources=%v", 
+	log.Printf("Starting scrape: query=%s, location=%s, sources=%v",
 		req.Query, req.Location, req.Sources)
 
 	allJobs := []scraper.Job{}
