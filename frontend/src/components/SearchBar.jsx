@@ -19,7 +19,7 @@ const SearchBar = ({ onSearch, loading }) => {
 
   const countries = [
     'USA', 'Canada', 'UK', 'Germany', 'Netherlands', 
-    'Australia', 'Singapore', 'Ireland', 'Sweden', 'Switzerland'
+    'Australia', 'Singapore', 'Ireland', 'Sweden', 'Switzerland', 'France', 'Spain', 'Italy', 'Netherlands', 'Belgium', 'Denmark',
   ];
 
   return (
